@@ -1,0 +1,163 @@
+"""Expansion data for cheatsheet-pages batch 7: lsof.
+
+Same contract as batches 2-6: every code line below was transcribed verbatim
+from lsof-cheatsheet/CHEATSHEET.md and is re-verified against the
+source by generate.py's verify_against_sources() on every build.
+"""
+
+REPOS7 = {
+    "lsof": {
+        "name": "lsof Cheatsheet",
+        "repo_url": "https://github.com/Ezra-Zhao/lsof-cheatsheet",
+        "source": "lsof-cheatsheet/CHEATSHEET.md",
+        "card": "lsof-cheatsheet.png",
+        "card_alt": "lsof Cheatsheet one-page card — 30 run-verified commands",
+        "global_note": (
+            "Commands run-verified on lsof 4.95.0 (Linux) against a live "
+            "fixture — a holder process keeping files open, deleted and "
+            "listening. Placeholders follow the cheatsheet: 17270 is a "
+            "sample PID and /var/log/app.log a held log file. The macOS "
+            "lsof differs in the permission and +D exit-status details; "
+            "the sheet marks what was verified on Linux only."
+        ),
+    },
+}
+
+PAGES7 = [
+    {"repo": "lsof", "slug": "everything-open",
+     "title": "How to list everything every process has open — plain lsof",
+     "scenario": "You want the whole machine's open files — files, directories, sockets, pipes — in one listing.",
+     "code": """lsof    # every open file of every process — as root, the whole machine""",
+     "note": "To lsof, a regular file, a directory, a socket and a pipe are all \"files\", one row each with COMMAND, PID, USER, FD, TYPE and NAME. As root you see the whole system; as a normal user you see your own processes in full and everyone else's in a degraded form."},
+    {"repo": "lsof", "slug": "who-has-file-open",
+     "title": "How to find who has a file open — lsof /path",
+     "scenario": "A log will not rotate, a mount is busy, a file is locked — and you need the process holding it.",
+     "code": """lsof /var/log/app.log    # the processes holding app.log, with FD mode (r/w/u) per row""",
+     "note": "A file operand selects exactly that file: you get its holders, not the holders' other open files. Each row shows the FD mode — r, w or u (read/write)."},
+    {"repo": "lsof", "slug": "directory-tree-plus-d",
+     "title": "How to list every open file under a directory — lsof +D (and its exit-code trap)",
+     "scenario": "Before unmounting or wiping a directory tree, you want every open file anywhere under it.",
+     "code": """lsof /srv/data       # only processes that have the directory ITSELF open (cwd rows, mounts)
+lsof +D /srv/data    # descend the whole tree: every open file under /srv/data""",
+     "note": "The plain operand does not recurse. +D walks the tree — but its exit status is not the usual match verdict: every file in the tree counts as a search term, so one unopened file anywhere in the tree makes +D exit 1 even while it prints matches. Judge +D by its output, or add -Q. It also skips symlinks and mount points inside the tree unless -x is added, and can be slow on huge trees."},
+    {"repo": "lsof", "slug": "everything-one-process-open",
+     "title": "How to see everything one process has open — lsof -p",
+     "scenario": "One process is misbehaving and you want its complete picture: working directory, executable, files, sockets.",
+     "code": """lsof -p 17270    # cwd, the executable (txt), libraries, files, sockets — one row each""",
+     "note": "The process X-ray: cwd, the program text (txt), open files with FD numbers and read/write modes, sockets with their states. Most lsof stories start here — this single listing is where deleted-but-open files usually surface."},
+    {"repo": "lsof", "slug": "several-processes-or-exclude-one",
+     "title": "How to inspect several processes at once — or all but one — lsof -p with lists and ^",
+     "scenario": "Two suspect PIDs to check together — or one noisy process you want out of the listing entirely.",
+     "code": """lsof -p 111,222    # the files of either process (one ORed set)
+lsof -p ^111       # every process EXCEPT 111""",
+     "note": "Comma-separated values form one selection set. A leading ^ turns a value into an exclusion — and exclusions are special: they are applied before all other selection logic, never ORed or ANDed."},
+    {"repo": "lsof", "slug": "files-by-user",
+     "title": "How to list open files by user — lsof -u",
+     "scenario": "You want to know what one account — say the web server's www-data — has open right now.",
+     "code": """lsof -u alice     # alice's processes' files (UID numbers work too: -u 1000)
+lsof -u ^alice    # everybody's files except alice's""",
+     "note": "Same set-and-exclusion mechanics as -p: a user name or a UID number selects, and ^alice gives you everything except that user's noise."},
+    {"repo": "lsof", "slug": "files-by-command-name",
+     "title": "How to list open files by command name — lsof -c (a prefix match)",
+     "scenario": "You do not know the PIDs, but you know the program: every python3 process and what it holds.",
+     "code": """lsof -c python3    # every process whose command name STARTS WITH "python3\"""",
+     "note": "The match is a prefix on the COMMAND name, so python3 also catches python3.12. COMMAND is truncated in the display (9 characters by default; +c 0 prints everything the kernel supplies), ^ excludes here too, and a /regex/ form exists when a prefix is not enough."},
+    {"repo": "lsof", "slug": "deleted-but-still-open",
+     "title": "How to find deleted files that are still open — lsof +L1 (the disk-full mystery)",
+     "scenario": "df says the disk is full, but du cannot find the bytes anywhere.",
+     "code": """lsof +L1    # open files whose link count is below 1 — unlinked, but held""",
+     "note": "A process deleted (or rotated away) a huge log but still holds it open, so the blocks are not freed until the process closes it or exits. The file shows up with its old path plus (deleted) in the NAME column. The fix is restarting or signalling the holder — never more deleting."},
+    {"repo": "lsof", "slug": "every-internet-socket",
+     "title": "How to list every network socket on the machine — lsof -i",
+     "scenario": "You want the machine's complete network picture: listeners and connections, TCP and UDP, both families.",
+     "code": """lsof -i    # all TCP and UDP files, IPv4 and IPv6, listeners and connections alike""",
+     "note": "Bare -i means network files as a class. Everything else in the network family of options is a way to narrow it: by port, host, protocol, family or state."},
+    {"repo": "lsof", "slug": "who-is-on-this-port",
+     "title": "How to find which process is using a port — lsof -i :8080",
+     "scenario": "Your service fails to start with \"Address already in use\" and you need the culprit's name and PID.",
+     "code": """lsof -i :8080    # "Address already in use"? This names the process. Verified against a live listener.""",
+     "note": "The port matches on either end — a server listening on 8080 and a client connected to 8080 both appear. For a failed service start, the LISTEN row is your culprit. A service name works too (:ssh) — lsof resolves it via the services file."},
+    {"repo": "lsof", "slug": "tcp-listeners-only",
+     "title": "How to list only listening TCP ports — lsof -iTCP -sTCP:LISTEN",
+     "scenario": "You want to know what this machine is actually serving, without established-connection noise.",
+     "code": """lsof -iTCP -sTCP:LISTEN    # every TCP listener, no established noise (verified: ESTABLISHED rows gone)""",
+     "note": "-iTCP picks the protocol and -sTCP:LISTEN filters by state. This is the listing to diff after a deploy: what changed in what the machine serves."},
+    {"repo": "lsof", "slug": "established-connections-only",
+     "title": "How to list only live TCP connections — lsof -iTCP -sTCP:ESTABLISHED",
+     "scenario": "You want the connections in flight right now — and who owns each one.",
+     "code": """lsof -iTCP -sTCP:ESTABLISHED    # verified: the fixture's connection pair in, its listeners out""",
+     "note": "State names are the TCP state machine's: LISTEN, ESTABLISHED, TIME_WAIT, CLOSE_WAIT and friends; a comma list works and ^ negates (-sTCP:^LISTEN is every state except listening). A pile of CLOSE_WAIT rows is an application not closing its sockets — this is how you prove whose they are."},
+    {"repo": "lsof", "slug": "udp-endpoints",
+     "title": "How to list UDP sockets — lsof -iUDP (and why they show no state)",
+     "scenario": "You are hunting the DNS, DHCP or syslog sockets on a box and keep looking for a LISTEN state that never comes.",
+     "code": """lsof -iUDP    # DNS, DHCP, syslog sockets… — note: the rows carry NO state in parentheses (verified)""",
+     "note": "UDP has no LISTEN/ESTABLISHED lifecycle, and lsof's output reflects that: a bound UDP socket prints with no (STATE) suffix. A bound address is all there is — do not go looking for \"listening\" UDP."},
+    {"repo": "lsof", "slug": "ipv4-or-ipv6-only",
+     "title": "How to show only IPv4 or only IPv6 sockets — lsof -i4 / -i6",
+     "scenario": "A service claims to be up but is bound to the wrong address family, and you want one family at a time.",
+     "code": """lsof -i4    # IPv4 sockets only
+lsof -i6    # IPv6 sockets only — verified against a real [::1] listener""",
+     "note": "The digit attaches to -i and filters the family. The dual-stack gap shows immediately when one of the two listings is empty."},
+    {"repo": "lsof", "slug": "numbers-no-name-lookups",
+     "title": "How to stop name lookups and get raw numbers — lsof -nP",
+     "scenario": "Plain lsof -i hangs on a box with broken DNS — or its output keeps turning ports into service names your script cannot parse.",
+     "code": """lsof -nP -i    # verified contrast: the same socket prints as localhost:18097 without, 127.0.0.1:18097 with""",
+     "note": "-n stops host-name resolution and -P stops port-to-service-name conversion. Two wins: output a script can parse without surprises, and no resolver stalls."},
+    {"repo": "lsof", "slug": "connections-for-one-host",
+     "title": "How to find every connection involving one host — lsof -i @host",
+     "scenario": "You want every client connection to one database server, each with its owning process.",
+     "code": """lsof -i @127.0.0.1    # verified: selects by either endpoint — the fixture's pair qualifies on both""",
+     "note": "The @host form selects sockets where the host is the local or the remote end. Point it at a server's address and you get the full client picture."},
+    {"repo": "lsof", "slug": "just-the-pid-kill-pipeline",
+     "title": "How to get just the PID for a port — lsof -t (the kill pipeline)",
+     "scenario": "You want to free a port from a script or a one-liner, with no header or columns to scrape.",
+     "code": """lsof -t -i :8080              # one bare PID per line — nothing else (verified byte-for-byte)
+kill $(lsof -t -i :8080)      # the classic "free my port" one-liner""",
+     "note": "-t is terse mode: no header, no columns, only PIDs — built to be piped into kill, xargs or a shell loop. It also implies -w (warnings off), because output meant for programs must stay clean."},
+    {"repo": "lsof", "slug": "default-selection-is-or",
+     "title": "Why lsof shows MORE than you asked for — selections are OR by default",
+     "scenario": "You asked for one process's sockets and got its files plus half the machine. lsof is not lying — the selection logic is.",
+     "code": """lsof -p 1 -i :8080    # verified live: the result is the UNION — PID 1's files PLUS the port holder""",
+     "note": "This is the single most misunderstood thing about lsof. Without -a, every selection you add adds results: intuition says \"the sockets of PID 1\"; lsof hears \"PID 1's files, and also that port\". The next page is the fix."},
+    {"repo": "lsof", "slug": "and-selections-with-a",
+     "title": "How to make lsof selections narrow instead of widen — lsof -a (AND)",
+     "scenario": "You want only the network files of one process — the intersection, not the union.",
+     "code": """lsof -a -p 17270 -i    # only 17270's NETWORK files (verified: its regular files disappear)""",
+     "note": "-a ANDs every other selection together: a file is listed only if it satisfies all of them. The manual's caution is worth obeying — put -a first, because it applies to the whole selection list wherever it stands, and reading the command left-to-right as if it were positional has burned many people."},
+    {"repo": "lsof", "slug": "exclusions-are-pre-filters",
+     "title": "Why your lsof query came back empty — ^ exclusions run first",
+     "scenario": "A query that should match returns nothing at all, and an exclusion somewhere in it is the reason.",
+     "code": """lsof -u ^root -i :8080    # verified EMPTY (exit 1) — although the -i half alone matches a root process""",
+     "note": "Negations (-u ^x, -p ^x, -g ^x, -c ^x, negated states) are applied first, before any OR or AND arithmetic: first throw away everything root owns, then evaluate the rest. An exclusion can silently empty a result that should match — when an lsof query returns nothing, check whether a ^ somewhere ate your target."},
+    {"repo": "lsof", "slug": "whole-process-group",
+     "title": "How to inspect a whole process group at once — lsof -g",
+     "scenario": "A supervisor spawned a tree of helpers, and the group — not any single PID — is the unit you care about.",
+     "code": """lsof -g 17270    # every process in the group — verified against a session leader (pgid = its pid)""",
+     "note": "The man page's fine print: bare -g with no value lists process group IDs in the output's PGID column instead of selecting — the value is what makes it a selection."},
+    {"repo": "lsof", "slug": "select-by-fd-class",
+     "title": "How to select by descriptor type — lsof -d cwd / txt / 0-2",
+     "scenario": "From a process's whole listing you want just one slice: its working directory, its program text, or its standard streams.",
+     "code": """lsof -a -p 17270 -d cwd     # verified: only the working-directory row survives
+lsof -a -p 17270 -d txt     # verified: only the program-text rows survive
+lsof -d 0-2                 # numeric FDs and ranges work too""",
+     "note": "-d selects on the FD column: names (cwd, rtd, txt, mem, mmap), numbers, and ranges. The list obeys its own rule — prefix every value with ^ to make it an exclusion list, or none; mixing the two is rejected."},
+    {"repo": "lsof", "slug": "field-output-for-parsers",
+     "title": "How to get machine-readable lsof output — lsof -F",
+     "scenario": "Your awk or Python parser keeps breaking on lsof's column layout, and you want a format designed to be read by programs.",
+     "code": """lsof -Fpcn -i :8080    # verified output: one field per line — p<PID>, c<command>, n<name>
+lsof -F0pcn -i :8080   # the 0: fields end with a NUL byte instead of a newline (records keep \\n)""",
+     "note": "-F prints selected fields as letter-prefixed lines (p PID, c command, f fd, n name). Two traps, both verified: the letters must be attached to -F — write -F pcn with spaces and lsof treats pcn as a file name to look up; and with -F0 the NUL terminates each field while records stay newline-separated, which is exactly the split a robust parser wants."},
+    {"repo": "lsof", "slug": "repeat-mode-watch",
+     "title": "How to watch a port continuously — lsof -r and +r",
+     "scenario": "You want lsof to re-list every couple of seconds — a poor man's watch for a port or a file.",
+     "code": """lsof -r 2 -i :8080    # re-list every 2 seconds, FOREVER — ======= lines separate the cycles
+lsof +r 2 -i :8080    # same, but exits by itself at the first cycle that lists nothing""",
+     "note": "Verified against a listener that died after 3 seconds: the +r run printed three cycles and exited on its own with status 0 (it exits 1 only if no cycle ever listed a file). The separator is exactly seven equals signs, =======, and it is printed even in -t mode — a PID pipeline fed by -r must filter it out. And -r without + never ends: in a script, that is a hang, not a watch."},
+    {"repo": "lsof", "slug": "exit-codes-and-q",
+     "title": "lsof exit codes — 0, 1, and the -Q silencer",
+     "scenario": "Your script branches on whether lsof found anything, and the exit status keeps surprising it.",
+     "code": """lsof -i :8080 >/dev/null; echo $?    # 0 — something was listed
+lsof -i :59999 >/dev/null; echo $?   # 1 — nothing matched (empty stdout). A bad option also exits 1.
+lsof -Q -i :59999; echo $?           # 0 — -Q ignores failed search terms (all verified)""",
+     "note": "The contract: exit 0 means at least one file was listed; exit 1 means nothing matched or an error occurred (errors explain themselves on stderr). -Q tells lsof not to treat an empty search term as a failure. Remember the +D special case: a tree full of unopened files is a pile of failed search terms, so +D exits 1 even while printing matches."},
+]

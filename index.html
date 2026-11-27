@@ -560,6 +560,35 @@ ul.pages li:last-child{border-bottom:none}
 <li><a href="grep/silence-error-messages.html">How to silence grep&#x27;s error messages — grep -s (status unchanged)</a></li>
 <li><a href="grep/stop-after-n-matches.html">How to stop after the first few matches — grep -m</a></li>
 </ul>
+<h2>lsof Cheatsheet — 25 pages</h2>
+<p class="intro">Full cheatsheet: <a href="https://github.com/Ezra-Zhao/lsof-cheatsheet">https://github.com/Ezra-Zhao/lsof-cheatsheet</a></p>
+<ul class="pages">
+<li><a href="lsof/everything-open.html">How to list everything every process has open — plain lsof</a></li>
+<li><a href="lsof/who-has-file-open.html">How to find who has a file open — lsof /path</a></li>
+<li><a href="lsof/directory-tree-plus-d.html">How to list every open file under a directory — lsof +D (and its exit-code trap)</a></li>
+<li><a href="lsof/everything-one-process-open.html">How to see everything one process has open — lsof -p</a></li>
+<li><a href="lsof/several-processes-or-exclude-one.html">How to inspect several processes at once — or all but one — lsof -p with lists and ^</a></li>
+<li><a href="lsof/files-by-user.html">How to list open files by user — lsof -u</a></li>
+<li><a href="lsof/files-by-command-name.html">How to list open files by command name — lsof -c (a prefix match)</a></li>
+<li><a href="lsof/deleted-but-still-open.html">How to find deleted files that are still open — lsof +L1 (the disk-full mystery)</a></li>
+<li><a href="lsof/every-internet-socket.html">How to list every network socket on the machine — lsof -i</a></li>
+<li><a href="lsof/who-is-on-this-port.html">How to find which process is using a port — lsof -i :8080</a></li>
+<li><a href="lsof/tcp-listeners-only.html">How to list only listening TCP ports — lsof -iTCP -sTCP:LISTEN</a></li>
+<li><a href="lsof/established-connections-only.html">How to list only live TCP connections — lsof -iTCP -sTCP:ESTABLISHED</a></li>
+<li><a href="lsof/udp-endpoints.html">How to list UDP sockets — lsof -iUDP (and why they show no state)</a></li>
+<li><a href="lsof/ipv4-or-ipv6-only.html">How to show only IPv4 or only IPv6 sockets — lsof -i4 / -i6</a></li>
+<li><a href="lsof/numbers-no-name-lookups.html">How to stop name lookups and get raw numbers — lsof -nP</a></li>
+<li><a href="lsof/connections-for-one-host.html">How to find every connection involving one host — lsof -i @host</a></li>
+<li><a href="lsof/just-the-pid-kill-pipeline.html">How to get just the PID for a port — lsof -t (the kill pipeline)</a></li>
+<li><a href="lsof/default-selection-is-or.html">Why lsof shows MORE than you asked for — selections are OR by default</a></li>
+<li><a href="lsof/and-selections-with-a.html">How to make lsof selections narrow instead of widen — lsof -a (AND)</a></li>
+<li><a href="lsof/exclusions-are-pre-filters.html">Why your lsof query came back empty — ^ exclusions run first</a></li>
+<li><a href="lsof/whole-process-group.html">How to inspect a whole process group at once — lsof -g</a></li>
+<li><a href="lsof/select-by-fd-class.html">How to select by descriptor type — lsof -d cwd / txt / 0-2</a></li>
+<li><a href="lsof/field-output-for-parsers.html">How to get machine-readable lsof output — lsof -F</a></li>
+<li><a href="lsof/repeat-mode-watch.html">How to watch a port continuously — lsof -r and +r</a></li>
+<li><a href="lsof/exit-codes-and-q.html">lsof exit codes — 0, 1, and the -Q silencer</a></li>
+</ul>
 <footer>
 <p>All cheatsheets by <a href="https://github.com/Ezra-Zhao">Ezra-Zhao on GitHub</a> — free, MIT-licensed, in English with Chinese / Spanish / Portuguese editions.</p>
 </footer>

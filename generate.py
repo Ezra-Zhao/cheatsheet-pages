@@ -629,6 +629,16 @@ try:
 except ImportError:
     pass
 
+# Batch 7: lsof. Same contract — code strings in pages7.py were
+# transcribed verbatim from the repo's CHEATSHEET.md (every entry there was
+# run-verified) and are re-checked by verify_against_sources().
+try:
+    from pages7 import REPOS7, PAGES7
+    REPOS.update(REPOS7)
+    PAGES.extend(PAGES7)
+except ImportError:
+    pass
+
 
 def norm(s):
     return " ".join(s.split())
