@@ -639,6 +639,16 @@ try:
 except ImportError:
     pass
 
+# Batch 8: tar. Same contract — code strings in pages8.py were
+# transcribed verbatim from the repo's CHEATSHEET.md (every entry there was
+# run-verified) and are re-checked by verify_against_sources().
+try:
+    from pages8 import REPOS8, PAGES8
+    REPOS.update(REPOS8)
+    PAGES.extend(PAGES8)
+except ImportError:
+    pass
+
 
 def norm(s):
     return " ".join(s.split())

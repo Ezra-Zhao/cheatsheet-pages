@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tar exit codes — 0, 1 and 2, and what each one really means</title>
+<meta name="description" content="Your backup script treats every non-zero exit as failure — or ignores stderr entirely — and both habits are wrong.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6}
+main{max-width:780px;margin:0 auto;padding:24px 16px 56px}
+a{color:#58a6ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.crumb{font-size:.85rem;color:#8b949e;margin-bottom:8px}
+h1{font-size:1.5rem;line-height:1.3;margin:.2em 0 .35em;color:#f0f6fc}
+h2{font-size:1.08rem;margin:1.7em 0 .45em;color:#f0f6fc}
+.scenario{color:#c9d4e0;font-size:1.02rem;margin:.2em 0 1em}
+pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px 16px;overflow-x:auto;margin:0 0 1em}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.9rem}
+pre code{white-space:pre;color:#e6edf3}
+.note{background:#101c14;border:1px solid #1f4429;border-left:4px solid #3fb950;border-radius:6px;padding:10px 14px;margin:0 0 1.2em;color:#c9e8d1}
+.note p{margin:.2em 0}
+.ctx{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px 14px;margin:0 0 1.2em;color:#9fb2c3;font-size:.92rem}
+.ctx p{margin:.2em 0}
+.card{margin:1.6em 0}
+.card img{width:100%;max-width:430px;height:auto;border:1px solid #30363d;border-radius:10px;display:block}
+.card figcaption{font-size:.85rem;color:#8b949e;margin-top:6px}
+footer{border-top:1px solid #30363d;margin-top:2.2em;padding-top:1em;font-size:.92rem;color:#8b949e}
+footer p{margin:.35em 0}
+ul.pages{list-style:none;padding:0;margin:.4em 0 1.4em}
+ul.pages li{padding:.34em 0;border-bottom:1px solid #21262d}
+ul.pages li:last-child{border-bottom:none}
+.intro{color:#c9d4e0}
+</style>
+</head>
+<body>
+<main>
+<p class="crumb"><a href="../index.html">Cheatsheet Pages</a> / <a href="https://github.com/Ezra-Zhao/tar-cheatsheet">tar Cheatsheet</a></p>
+<h1>tar exit codes — 0, 1 and 2, and what each one really means</h1>
+<p class="scenario">Your backup script treats every non-zero exit as failure — or ignores stderr entirely — and both habits are wrong.</p>
+<div class="ctx"><p>Commands run-verified on GNU tar 1.35 (Linux) against a fixture tree — nested directories, symlinks and hardlinks, a sparse file, files owned by another user. Placeholders follow the cheatsheet: project/ is a sample tree and archive.tar a sample archive; member names are stored exactly as spelled, so list before you extract. BSD tar (macOS) shares most flags, but the wildcard, incremental and exit-code details here are GNU tar as tested.</p></div>
+<pre><code>echo $?   # 0 = success · 1 = &quot;differs / changed while reading&quot; · 2 = fatal</code></pre>
+<h2>Good to know</h2>
+<div class="note"><p>Verified one by one: 1 is a warning with content — --diff naming a modified file, or &quot;file changed as we read it&quot; when a 1.2 GiB file kept growing during the read (the archive was made, but something in it is stale). 2 means the operation did not happen: a member that isn&#x27;t in the archive, -r / -u / --delete on a compressed archive, an archive cut short mid-member, -C to a directory that doesn&#x27;t exist. Scripts that only test &quot;non-zero = failed&quot; will treat a good backup of a busy filesystem as a failure every night; scripts that ignore stderr will miss the 1s that matter.</p></div>
+<figure class="card"><a href="https://github.com/Ezra-Zhao/tar-cheatsheet"><img src="../images/tar-cheatsheet.png" alt="tar Cheatsheet one-page card — 30 run-verified commands" loading="lazy"></a><figcaption>The full one-page card — tar Cheatsheet. <a href="https://github.com/Ezra-Zhao/tar-cheatsheet">Get the complete cheatsheet on GitHub</a></figcaption></figure>
+<footer>
+<p>Full cheatsheet: <a href="https://github.com/Ezra-Zhao/tar-cheatsheet">tar Cheatsheet on GitHub</a> — every command on this page comes from it, tested and verified.</p>
+<p>More cheatsheets and tools by the author: <a href="https://github.com/Ezra-Zhao">github.com/Ezra-Zhao</a></p>
+<p><a href="../index.html">&larr; All command pages</a></p>
+</footer>
+</main>
+</body>
+</html>

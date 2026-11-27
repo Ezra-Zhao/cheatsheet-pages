@@ -589,6 +589,35 @@ ul.pages li:last-child{border-bottom:none}
 <li><a href="lsof/repeat-mode-watch.html">How to watch a port continuously — lsof -r and +r</a></li>
 <li><a href="lsof/exit-codes-and-q.html">lsof exit codes — 0, 1, and the -Q silencer</a></li>
 </ul>
+<h2>tar Cheatsheet — 25 pages</h2>
+<p class="intro">Full cheatsheet: <a href="https://github.com/Ezra-Zhao/tar-cheatsheet">https://github.com/Ezra-Zhao/tar-cheatsheet</a></p>
+<ul class="pages">
+<li><a href="tar/create-archive.html">How to create a tar archive — tar -cvf</a></li>
+<li><a href="tar/gzip-archive.html">How to create a gzipped tar archive — tar -czvf (.tar.gz)</a></li>
+<li><a href="tar/bzip2-xz-zstd-compression.html">How to compress a tar archive with bzip2, xz or zstd — -j, -J, --zstd</a></li>
+<li><a href="tar/list-contents.html">How to list what&#x27;s inside a tar archive — tar -tf / -tvf</a></li>
+<li><a href="tar/compare-archive-with-filesystem.html">How to verify a tar archive against the files on disk — tar -df (--diff)</a></li>
+<li><a href="tar/absolute-paths-stripped.html">Why tar removes the leading / from absolute paths</a></li>
+<li><a href="tar/extract-one-file-exact-name.html">How to extract a single file from a tar archive — the name must match exactly</a></li>
+<li><a href="tar/extract-to-another-directory.html">How to extract a tar archive into a different directory — tar -C</a></li>
+<li><a href="tar/strip-components.html">How to strip leading directories when extracting — --strip-components</a></li>
+<li><a href="tar/wildcards-cross-directories.html">How tar wildcards match across directories — --wildcards and --no-wildcards-match-slash</a></li>
+<li><a href="tar/overwrite-keep-old-files.html">How to stop tar overwriting your files — --keep-old-files and --skip-old-files</a></li>
+<li><a href="tar/extract-file-to-stdout.html">How to read a file inside a tar archive without extracting it — tar -xOf (-O)</a></li>
+<li><a href="tar/exclude-files-by-extension.html">How to exclude files by extension at any depth — --exclude=&#x27;*.tmp&#x27;</a></li>
+<li><a href="tar/exclude-anchored-path-pattern.html">How slash patterns anchor at the start of the name — --exclude with a path</a></li>
+<li><a href="tar/tar-does-not-glob-on-create.html">Why tar archived only the top-level files — tar does not glob on create</a></li>
+<li><a href="tar/append-to-archive.html">How to append a file to a tar archive — tar -rf (and why the last copy wins)</a></li>
+<li><a href="tar/update-archive-newer-files.html">How to add only changed files to an archive — tar -uf (update)</a></li>
+<li><a href="tar/incremental-backup-listed-incremental.html">How to make incremental tar backups — --listed-incremental (-g)</a></li>
+<li><a href="tar/restore-incremental-deleted-files.html">Restoring incremental tar backups — keep the -g, or deleted files come back</a></li>
+<li><a href="tar/preserve-permissions-on-extract.html">How to preserve exact permissions when extracting — tar -xp (-p)</a></li>
+<li><a href="tar/symlinks-hardlinks-dereference.html">How tar stores symlinks and hardlinks — and how -h stores content instead</a></li>
+<li><a href="tar/stream-archive-over-ssh.html">How to send a tar archive over ssh — streaming with -f -</a></li>
+<li><a href="tar/split-archive-into-parts.html">How to split a tar archive into parts and reassemble it — split + cat</a></li>
+<li><a href="tar/verify-archive-integrity.html">How to verify a tar archive — full listing, sha256, and the truncation caveat</a></li>
+<li><a href="tar/exit-codes.html">tar exit codes — 0, 1 and 2, and what each one really means</a></li>
+</ul>
 <footer>
 <p>All cheatsheets by <a href="https://github.com/Ezra-Zhao">Ezra-Zhao on GitHub</a> — free, MIT-licensed, in English with Chinese / Spanish / Portuguese editions.</p>
 </footer>
