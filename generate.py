@@ -649,6 +649,17 @@ try:
 except ImportError:
     pass
 
+# Batch 9: typescript. Same contract — code strings in pages9.py were
+# transcribed verbatim from the repo's CHEATSHEET.md (every entry there was
+# compile-verified with tsc --strict) and are re-checked by
+# verify_against_sources().
+try:
+    from pages9 import REPOS9, PAGES9
+    REPOS.update(REPOS9)
+    PAGES.extend(PAGES9)
+except ImportError:
+    pass
+
 
 def norm(s):
     return " ".join(s.split())
